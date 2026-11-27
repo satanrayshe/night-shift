@@ -1,0 +1,1 @@
+{"action": "rollback_release", "target": "api", "hypothesis": "H1", "why": "Release v2.3.2 introduced an unhandled TypeError in handle_checkout, causing checkout 5xx errors at the edge. Rolling back the API release will restore normal operation."}

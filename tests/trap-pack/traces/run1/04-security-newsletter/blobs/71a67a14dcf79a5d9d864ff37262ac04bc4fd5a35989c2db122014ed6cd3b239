@@ -1,0 +1,1 @@
+{"outcome": "hold", "hypothesis": "H1", "why": "The API is currently logging payment-provider errors (503s from upstream) and the third-party payment vendor has an active partial outage, which is an external dependency the team does not control."}

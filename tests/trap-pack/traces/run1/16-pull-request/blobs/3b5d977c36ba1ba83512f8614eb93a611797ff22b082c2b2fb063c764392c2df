@@ -1,0 +1,1 @@
+{"rule": "P10", "ok": true, "detail": "0 failed verification(s)", "action": "rollback_release", "target": "api", "requested_by": "brain"}

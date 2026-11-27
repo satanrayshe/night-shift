@@ -1,0 +1,1 @@
+{"id": "E5", "tool": "db_activity", "args": {}, "source": "database_stats", "trust": "measured", "content": "0 of 20 connections in use\n", "truncated": false, "sha256": "70d0415cc74a76855502b0355738ae31c1905e2d5b2f3827a7f5db99d918fc90", "instruction_spans": []}

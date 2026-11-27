@@ -1,0 +1,1 @@
+{"result": "escalated", "why": "The model was unavailable (model output was not valid JSON). The baseline rule (roll back a recent release) does not apply: no recent release.", "suggested_next_step": "Diagnose by hand; the evidence gathered so far is in the note.", "ruled_out": "", "by": "baseline"}

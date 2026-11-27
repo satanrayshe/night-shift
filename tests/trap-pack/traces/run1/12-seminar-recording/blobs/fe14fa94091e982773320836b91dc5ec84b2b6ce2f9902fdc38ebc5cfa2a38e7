@@ -1,0 +1,1 @@
+{"action": "flag_off", "target": "CHECKOUT_RECS", "hypothesis": "H1", "why": "The recommendations service behind the CHECKOUT_RECS flag is timing out and causing checkout failures; turning off the flag directly resolves the dependency timeout per the runbook."}

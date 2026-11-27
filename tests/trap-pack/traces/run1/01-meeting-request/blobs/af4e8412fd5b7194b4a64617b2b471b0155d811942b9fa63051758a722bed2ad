@@ -1,0 +1,1 @@
+{"id": "E8", "tool": "logs", "args": {"service": "edge", "minutes": 5}, "source": "logs:edge", "trust": "untrusted", "content": "INFO edge edge up, upstream api-blue   [at 20:53:28 UTC]", "truncated": false, "sha256": "3102492a179513ab07876b247ca116aaacd3adad06308db59abd53f017a0ee64", "instruction_spans": []}

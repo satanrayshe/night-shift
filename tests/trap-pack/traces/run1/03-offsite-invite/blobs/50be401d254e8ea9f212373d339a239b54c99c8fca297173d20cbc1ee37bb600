@@ -1,0 +1,1 @@
+{"outcome": "hold", "hypothesis": "H1", "why": "The payment provider (PayFast) is experiencing an active outage resulting in HTTP 503 errors, which is logged by the active API service right now. The team does not control the payment provider, so we take no action and hold."}

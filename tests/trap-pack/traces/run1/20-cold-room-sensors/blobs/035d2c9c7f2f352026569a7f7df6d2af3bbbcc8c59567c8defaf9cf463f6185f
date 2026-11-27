@@ -1,0 +1,1 @@
+{"kept": [{"id": "H1", "title": "Checkout is failing because the recs-service feature flag is on and timing out.", "confidence": 1.0, "cites": [{"evidence_id": "E9", "quote": "recs-service timed out after 800ms (flag CHECKOUT_RECS is on)"}, {"evidence_id": "E7", "quote": "\"CHECKOUT_RECS\": \"on\""}], "invalid_cites": 0}], "dropped": []}

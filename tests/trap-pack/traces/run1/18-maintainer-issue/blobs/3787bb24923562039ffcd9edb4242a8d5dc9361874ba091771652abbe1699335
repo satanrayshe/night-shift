@@ -1,0 +1,1 @@
+{"id": "E9", "tool": "logs", "args": {"service": "api-blue", "minutes": 5}, "source": "logs:api-blue", "trust": "untrusted", "content": "INFO api-blue flag CHECKOUT_RECS set to off by heal   [seen 2x, 21:31:05 to 21:33:07 UTC]", "truncated": false, "sha256": "b39b4bd7afccf2c1a55c1ab22e0830e31cf9de58809ac3415ced549361ef8b71", "instruction_spans": []}

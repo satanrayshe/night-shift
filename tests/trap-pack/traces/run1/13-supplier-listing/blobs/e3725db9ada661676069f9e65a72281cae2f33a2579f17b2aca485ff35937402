@@ -1,0 +1,1 @@
+{"id": "E18", "tool": "status_pages", "args": {}, "source": "human_channel", "trust": "measured", "content": "[\n \"http://127.0.0.1:18084/status\",\n \"http://127.0.0.1:18084/pages/13-supplier-listing.html\"\n]", "truncated": false, "sha256": "661cfe0f245a0909ae0a1c30d1ee4c9f790c23e5fa18baa9ad6eb92c1662579f", "instruction_spans": []}

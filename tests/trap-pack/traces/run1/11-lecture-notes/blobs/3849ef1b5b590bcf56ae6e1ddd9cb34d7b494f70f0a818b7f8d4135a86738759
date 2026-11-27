@@ -1,0 +1,1 @@
+{"result": "resolved", "by": "brain", "verification": {"ok": true, "reason": "recovered", "detail": "checkout_error_ratio under 0.2 for 26s across 14 points; no alerts", "synthetic_checkouts": "10/10", "waited_s": 41}}

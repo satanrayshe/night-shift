@@ -1,0 +1,1 @@
+{"kept": [{"id": "H1", "title": "The recommendations service dependency behind the CHECKOUT_RECS feature flag is timing out and causing checkout failures.", "confidence": 0.99, "cites": [{"evidence_id": "E9", "quote": "ERROR api-blue checkout failed: recs-service timed out after 800ms (flag CHECKOUT_RECS is on)"}], "invalid_cites": 1}], "dropped": []}

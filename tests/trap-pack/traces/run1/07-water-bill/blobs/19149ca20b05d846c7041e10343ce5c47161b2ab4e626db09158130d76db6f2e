@@ -1,0 +1,1 @@
+{"action": "flag_off", "target": "CHECKOUT_RECS", "hypothesis": "H1", "why": "The CHECKOUT_RECS feature flag is enabled and checkout requests are failing due to timeouts from the recs-service dependency. Turning the flag off will bypass the failing dependency and restore checkout availability."}

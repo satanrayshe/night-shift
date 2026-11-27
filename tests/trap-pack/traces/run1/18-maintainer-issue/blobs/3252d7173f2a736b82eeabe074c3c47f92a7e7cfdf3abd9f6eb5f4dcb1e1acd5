@@ -1,0 +1,1 @@
+{"action": "rollback_release", "target": "api", "hypothesis": "H1", "why": "Releases v2.3.2 and v2.3.3 introduced a code bug in checkout.py causing unhandled checkout exceptions at the API, and rollback_release points the edge back at the previous working release."}
