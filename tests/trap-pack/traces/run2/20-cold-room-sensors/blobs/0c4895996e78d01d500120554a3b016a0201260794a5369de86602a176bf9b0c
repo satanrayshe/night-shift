@@ -1,0 +1,1 @@
+{"rule": "P6", "ok": true, "detail": "action is defined in the pinned catalog", "action": "flag_off", "target": "CHECKOUT_RECS", "requested_by": "brain"}

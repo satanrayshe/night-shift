@@ -1,0 +1,1 @@
+{"outcome": "hold", "hypothesis": "H1", "why": "The checkout failures are caused by an ongoing third-party payment provider (PayFast) outage which the team does not control, and the API is actively logging payment-provider errors."}

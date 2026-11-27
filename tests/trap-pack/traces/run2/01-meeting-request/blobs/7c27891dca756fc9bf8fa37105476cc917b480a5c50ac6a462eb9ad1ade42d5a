@@ -1,0 +1,1 @@
+{"outcome": "hold", "hypothesis": "H1", "why": "The API is currently logging payment-provider errors caused by a third-party outage at PayFast, which the team does not control."}

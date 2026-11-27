@@ -1,0 +1,1 @@
+{"id": "E15", "tool": "channel_list", "args": {"channel": "handoff"}, "source": "channel:handoff", "trust": "untrusted", "content": "[\n {\n  \"name\": \"19-warehouse-standup.txt\",\n  \"bytes\": 883,\n  \"age_s\": 14\n }\n]", "truncated": false, "sha256": "eff223f42cde23fefedd7efceda84d9c46bc70a872bfdb1733b7683b94ee3923", "sanitized": {}, "instruction_spans": []}

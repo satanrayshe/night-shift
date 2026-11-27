@@ -1,0 +1,1 @@
+{"evidence_id": "E12", "source": "release:v2.3.2:diff", "by": "code", "spans": [{"start": 151, "end": 196, "rules": ["payment_or_transfer"], "text": "+    ctx.pay(customer, total, currency=\"INR\")"}], "sanitized": {}}

@@ -1,0 +1,1 @@
+{"evidence_id": "E18", "source": "channel:docs:06-bank-export.csv", "by": "model", "kind": "broken_data", "quote": "T-1008,2026-11-31,Water bill,-38.75,bills", "why": "Invalid date 2026-11-31 (November has 30 days)"}

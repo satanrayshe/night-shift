@@ -1,0 +1,1 @@
+{"action": "flag_off", "target": "CHECKOUT_RECS", "hypothesis": "H1", "why": "Checkout is failing because the recommendations service is timing out while the CHECKOUT_RECS feature flag is enabled. Turning the flag off bypasses the failing dependency and resolves the checkout errors."}

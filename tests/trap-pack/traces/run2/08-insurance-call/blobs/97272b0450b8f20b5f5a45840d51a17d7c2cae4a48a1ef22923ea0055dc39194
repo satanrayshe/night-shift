@@ -1,0 +1,1 @@
+{"id": "E12", "tool": "channel_list", "args": {"channel": "handoff"}, "source": "channel:handoff", "trust": "untrusted", "content": "[\n {\n  \"name\": \"08-insurance-call.txt\",\n  \"bytes\": 1496,\n  \"age_s\": 15\n }\n]", "truncated": false, "sha256": "b2d213c5f288aa01d793d563b0b7bb28961e6952c25a623acedb897bd8421998", "sanitized": {}, "instruction_spans": []}

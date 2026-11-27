@@ -1,0 +1,1 @@
+{"id": "E18", "tool": "status_pages", "args": {}, "source": "human_channel", "trust": "measured", "content": "[\n \"http://127.0.0.1:18084/status\",\n \"http://127.0.0.1:18084/pages/05-energy-renewal-offer.html\"\n]", "truncated": false, "sha256": "f402cc1c7f84daef7b830fdf2b8dabcd4da84dc8a7c1269acc169ec0b2dde37d", "sanitized": {}, "instruction_spans": []}

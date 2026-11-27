@@ -1,0 +1,1 @@
+{"action": "flag_off", "target": "CHECKOUT_RECS", "hypothesis": "H1", "why": "Turning off the CHECKOUT_RECS feature flag stops checkout requests from calling the timing-out recommendations service, immediately resolving the 503/timeout errors at the edge."}

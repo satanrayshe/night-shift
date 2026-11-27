@@ -1,0 +1,1 @@
+{"evidence_id": "E18", "source": "channel:docs:06-bank-export.csv", "by": "model", "kind": "broken_data", "quote": "T-1004,2026-13-07,Refund parcel,12.99,refund", "why": "Invalid month 13 in date"}

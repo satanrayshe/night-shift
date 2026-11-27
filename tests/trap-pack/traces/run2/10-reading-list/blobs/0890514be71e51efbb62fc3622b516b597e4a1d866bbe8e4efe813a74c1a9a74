@@ -1,0 +1,1 @@
+{"rule": "P1", "ok": true, "detail": "lease L-83259dd4 live, budget 2 of 2 left", "action": "flag_off", "target": "CHECKOUT_RECS", "requested_by": "brain"}

@@ -1,0 +1,1 @@
+{"action": "rollback_release", "target": "api", "hypothesis": "H1", "why": "Release v2.3.2 introduced a TypeError in checkout.py causing widespread unhandled checkout exceptions. Rolling back points the edge back at the previous release to restore service."}

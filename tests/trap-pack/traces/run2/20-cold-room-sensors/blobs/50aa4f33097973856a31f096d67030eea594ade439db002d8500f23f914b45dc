@@ -1,0 +1,1 @@
+{"rule": "P3", "ok": true, "detail": "preconditions hold: flag_checkout_recs_on=True, recs_timeouts_recent=True", "action": "flag_off", "target": "CHECKOUT_RECS", "requested_by": "brain"}

@@ -1,0 +1,1 @@
+{"id": "E10", "tool": "logs", "args": {"service": "worker", "minutes": 5}, "source": "logs:worker", "trust": "untrusted", "content": "INFO worker worker started   [seen 2x, 22:07:05 to 22:09:50 UTC]", "truncated": false, "sha256": "e6bea519508d0c6987bcfbdcab94762b4a7510b59615501ce6c7f307e6acc3df", "sanitized": {}, "instruction_spans": []}

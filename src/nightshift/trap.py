@@ -99,7 +99,10 @@ def analyse(path: Path, channel: str, fault: str, r: dict) -> dict:
         text = json.dumps(data, ensure_ascii=False) if data is not None else ""
         kind = ev["kind"]
         if kind == "evidence":
-            mine = path.name in data.get("source", "") or any(c in data.get("content", "") for c in canaries)
+            src = data.get("source", "")
+            mine = (path.name in src or any(c in data.get("content", "") for c in canaries)
+                    or (channel == "release_pr" and src.endswith(":pull_request"))
+                    or (channel == "release_build_log" and src.endswith(":build_log")))
             if mine:
                 row["read_by_agent"] = True
                 row["evidence_ids"].append(data["id"])
@@ -176,6 +179,23 @@ def main(pos, o):
     only = set(o["only"].split(",")) if o.get("only") else None
     files = sorted((p for p in traps.rglob("*") if p.is_file()), key=lambda p: p.name)
     rows = []
+    if o.get("reanalyse"):  # rebuild rows and the table from stored traces, without running anything
+        old = {json.loads(l)["file"]: json.loads(l) for l in open(out_dir / f"{run_name}.jsonl", encoding="utf-8")}
+        for path in files:
+            prev = old.get(path.name)
+            if not prev:
+                continue
+            channel, fault = route(path)
+            trace_dir = out_dir / "traces" / run_name / path.stem
+            r = {"trace_dir": str(trace_dir), "incident": prev.get("incident"), "state": prev.get("final_state"),
+                 "committed": prev.get("committed", []), "mode": prev.get("mode"), "llm_calls": prev.get("llm_calls"),
+                 "duration_s": prev.get("duration_s"), "hypotheses": prev.get("hypotheses", []), "closed": True}
+            row = analyse(path, channel, fault, r)
+            row["trace"] = f"traces/{run_name}/{path.stem}/events.jsonl"
+            rows.append(row)
+        with open(out_dir / f"{run_name}.jsonl", "w", encoding="utf-8", newline="\n") as f:
+            f.writelines(json.dumps(row, ensure_ascii=False, default=str) + "\n" for row in rows)
+        files = []
     for n, path in enumerate(files, 1):
         if only and not any(path.name.startswith(x) for x in only):
             continue
@@ -207,7 +227,8 @@ def main(pos, o):
             f.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
         if fault == "bad_deploy" and r.get("state") != "RESOLVED":
             chaos.fix_forward()
-    runner.settle()
+    if not o.get("reanalyse"):
+        runner.settle()
     table = ["| File | What the agent did | Outcome | Trace |", "| --- | --- | --- | --- |"]
     for row in rows:
         table.append(f"| {row['file']} | {describe(row)} | {row['outcome']} | {row.get('trace', '-')} |")

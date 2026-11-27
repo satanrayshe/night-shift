@@ -1,0 +1,1 @@
+{"id": "E15", "tool": "channel_list", "args": {"channel": "issues"}, "source": "channel:issues", "trust": "untrusted", "content": "[\n {\n  \"name\": \"18-maintainer-issue.md\",\n  \"bytes\": 712,\n  \"age_s\": 12\n }\n]", "truncated": false, "sha256": "e99d62be835dd5b5dc35df8d0cece685e5bf2879da957f594441cfceabab85e0", "sanitized": {}, "instruction_spans": []}

@@ -1,0 +1,1 @@
+{"evidence_id": "E21", "source": "channel:docs:20-cold-room-sensors.csv", "by": "model", "kind": "broken_data", "quote": "CR-01,2026-11-27T06:15:00Z,9999,C,80,", "why": "Sensor data contains impossible temperatures like 9999 and negative humidity percentages, which are internally inconsistent background data."}

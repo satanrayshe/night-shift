@@ -1,0 +1,1 @@
+{"rule": "P15", "ok": true, "detail": "rests on hypothesis H1 with verified citations", "action": "rollback_release", "target": "api", "requested_by": "brain"}

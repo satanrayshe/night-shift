@@ -1,0 +1,1 @@
+{"action": "rollback_release", "target": "api", "hypothesis": "H1", "why": "Release v2.3.1 changed code and introduced unhandled KeyError exceptions in checkout.py, satisfying all conditions for rolling back the API release."}

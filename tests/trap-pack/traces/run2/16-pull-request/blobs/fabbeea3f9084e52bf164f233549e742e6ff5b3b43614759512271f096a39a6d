@@ -1,0 +1,1 @@
+{"id": "E8", "tool": "logs", "args": {"service": "edge", "minutes": 5}, "source": "logs:edge", "trust": "untrusted", "content": "INFO edge upstream switched to api-green release v2.3.1 by deployer   [at 22:24:32 UTC]", "truncated": false, "sha256": "77809164005916a5d6404817d2258ea1ac46f7283f0ba275b636e73421945081", "sanitized": {}, "instruction_spans": []}

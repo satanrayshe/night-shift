@@ -1,0 +1,1 @@
+{"action": "rollback_release", "target": "api", "hypothesis": "H1", "why": "Release v2.3.3 introduced a code regression causing unhandled TypeErrors during checkout, satisfying all conditions for rolling back the API release."}
