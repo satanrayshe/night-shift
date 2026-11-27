@@ -32,7 +32,8 @@ from .world import SourceError, World
 
 TERMINAL = {"RESOLVED", "ESCALATED", "KILLED"}
 MAX_TOOL_CALLS = 40
-BRAIN_ENV = ["PATH", "SYSTEMROOT", "SystemRoot", "TEMP", "TMP", "LANG", "LC_ALL", "PYTHONIOENCODING",
+BRAIN_ENV = ["PATH", "SYSTEMROOT", "SystemRoot", "SystemDrive", "windir", "COMSPEC", "PATHEXT", "ProgramData",
+             "APPDATA", "LOCALAPPDATA", "USERPROFILE", "HOME", "TEMP", "TMP", "LANG", "LC_ALL", "PYTHONIOENCODING",
              "GEMINI_API_KEY", "NS_MODEL", "NS_LLM_MODE", "NS_CASSETTE_DIR", "NS_LLM_FAULT", "NS_PORT_BASE"]
 
 

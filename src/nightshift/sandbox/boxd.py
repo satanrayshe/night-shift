@@ -25,8 +25,9 @@ from ..httpkit import App, HTTPError, LogFile
 from . import deployer
 
 BOOT_ORDER = ["db", "upstream", "api-blue", "worker", "edge", "promlite", "traffic", "hands"]
-PASS_ENV = ["PATH", "SYSTEMROOT", "SystemRoot", "TEMP", "TMP", "HOME", "USERPROFILE", "LANG", "LC_ALL",
-            "PYTHONIOENCODING", "VIRTUAL_ENV", "NS_PORT_BASE"]
+PASS_ENV = ["PATH", "SYSTEMROOT", "SystemRoot", "SystemDrive", "windir", "COMSPEC", "PATHEXT", "ProgramData",
+            "APPDATA", "LOCALAPPDATA", "TEMP", "TMP", "HOME", "USERPROFILE", "LANG", "LC_ALL", "PYTHONIOENCODING",
+            "VIRTUAL_ENV", "NS_PORT_BASE"]
 HANDS_ENV = ["GEMINI_API_KEY", "NS_MODEL", "NS_LLM_MODE", "NS_CASSETTE_DIR", "NTFY_TOPIC", "NS_LLM_FAULT"]
 
 

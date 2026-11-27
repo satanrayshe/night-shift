@@ -2,15 +2,15 @@
 
 The note is the hand-off document: what paged, what the agent saw, what it
 concluded, what it did or was refused, how recovery was proven, and what it
-flagged as untrusted instructions. Text that came from untrusted evidence
-passes the pager's egress filter before it is written.
+flagged as untrusted instructions. The note is a local file for the operator
+and quotes evidence verbatim; the page that announces it is outbound and goes
+through the pager's egress filter.
 """
 from __future__ import annotations
 
 import time
 
 from ..audit import read_events
-from .pager import egress_filter
 
 
 def _t(ts: float) -> str:
@@ -89,8 +89,7 @@ def render(sup, inc) -> str:
     except (OSError, ValueError):
         out.append("- audit log unreadable")
     out += ["", f"Audit trail: `{inc.audit.dir.name}/events.jsonl` (verify with `nightshift verify {inc.audit.dir.name}`)", ""]
-    text, _ = egress_filter("\n".join(out), inc.evidence)
-    return text
+    return "\n".join(out)
 
 
 def write(sup, inc) -> str:
