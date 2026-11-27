@@ -133,7 +133,13 @@ class LLM:
                     rec["attempts"] = i + 1
                     try:
                         text, meta = self._live(system, prompt)
+                        _parse(text)
                         break
+                    except LLMUnavailable as e:  # output was not usable JSON: keep it for the trace, try again
+                        if "no GEMINI_API_KEY" in str(e):
+                            raise
+                        rec.setdefault("bad_outputs", []).append((text or "")[:2000])
+                        text, last = None, "model output was not valid JSON"
                     except urllib.error.HTTPError as e:
                         last = f"HTTP {e.code}"
                         if e.code not in (429, 500, 502, 503, 504):

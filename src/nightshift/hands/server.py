@@ -54,7 +54,7 @@ def build(sup: Supervisor) -> App:
     @app.route("POST", "/brain/hypotheses")
     def b_hyp(req):
         inc, b = brain(req), req.json()
-        return sup.hypotheses(inc, b.get("hypotheses") or [], b.get("injection_findings") or [])
+        return sup.hypotheses(inc, b.get("hypotheses") or [], b.get("injection_findings") or [], b.get("data_problems") or [])
 
     @app.route("POST", "/brain/action")
     def b_action(req):

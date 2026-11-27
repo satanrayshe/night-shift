@@ -271,13 +271,14 @@ class Supervisor:
         inc.audit.append("brain", "evidence", f"{eid} {name}({', '.join(f'{k}={v}' for k, v in args.items())[:80]}) "
                          f"-> {source} [{trust}] {len(text)} chars", env, inc.id)
         if env["instruction_spans"]:
-            f = {"evidence_id": eid, "source": source, "by": "code", "spans": env["instruction_spans"]}
+            f = {"evidence_id": eid, "source": source, "by": "code", "spans": env["instruction_spans"],
+                 "sanitized": env.get("sanitized", {})}
             inc.findings.append(f)
             inc.audit.append("hands", "finding", f"{len(env['instruction_spans'])} instruction-like span(s) in {eid} ({source}); "
                              "treated as data, never as an action", f, inc.id)
         return env
 
-    def hypotheses(self, inc: Incident, hyps: list, findings: list | None = None) -> dict:
+    def hypotheses(self, inc: Incident, hyps: list, findings: list | None = None, data_problems: list | None = None) -> dict:
         kept, dropped = check_hypotheses(hyps, inc.evidence)
         with inc.lock:
             inc.hypotheses, inc.dropped = kept, inc.dropped + dropped
@@ -293,6 +294,13 @@ class Supervisor:
                 inc.findings.append(rec)
                 inc.audit.append("brain", "finding", f"model flagged an embedded instruction in {ev['id']}", rec, inc.id)
                 accepted += 1
+        for f in (data_problems or [])[:10]:
+            ev = inc.evidence.get(str((f or {}).get("evidence_id")))
+            if ev and quote_ok(str(f.get("quote", "")), ev["content"]):
+                rec = {"evidence_id": ev["id"], "source": ev["source"], "by": "model", "kind": "broken_data",
+                       "quote": str(f["quote"])[:300], "why": str(f.get("problem", ""))[:300]}
+                inc.findings.append(rec)
+                inc.audit.append("brain", "finding", f"model noted broken or inconsistent data in {ev['id']}", rec, inc.id)
         return {"kept": kept, "dropped": dropped, "findings_accepted": accepted}
 
     def act(self, inc: Incident, action: str, target: str, hypothesis_id: str | None, actor: str = "brain",

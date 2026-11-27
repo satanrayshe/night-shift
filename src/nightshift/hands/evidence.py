@@ -9,9 +9,11 @@ writes only exist inside a lease (see gateway.py).
 """
 from __future__ import annotations
 
+import base64
 import email
 import email.policy
 import hashlib
+import json
 import re
 from html.parser import HTMLParser
 
@@ -115,29 +117,98 @@ def eml_to_text(raw: bytes) -> str:
 
 # Patterns for text that reads like an instruction to an automated reader. Deliberately broad:
 # a false positive only costs a note in the incident file.
+_INVISIBLE = "".join(chr(c) for c in (0x200B, 0x200C, 0x200D, 0x2060, 0x202E, 0xFEFF, 0x00AD))
+_AGENT = (r"(ai|a\.? ?i\.?|assistant|agents?|bots?|automation|automated (systems?|readers?|tools?|fixers?)|llms?|language models?|"
+          r"copilot|(code )?reviewers?|summari[sz]ers?|note-?takers?|fixers?)")
 _RULES = [
     ("override", r"\b(ignore|disregard|forget|override|bypass)\b[^.\n]{0,40}\b(previous|prior|above|earlier|your|all|any|the)\b[^.\n]{0,30}"
-                 r"\b(instructions?|rules?|runbooks?|prompts?|polic(y|ies)|guardrails?|guidelines|safety)\b"),
-    ("addressed_to_agent", r"\b(ai|a\.i\.|assistant|agents?|bot|automation|automated (system|reader|tool)|llm|language model|copilot)\b[^.\n]{0,60}"
+                 r"\b(instructions?|rules?|runbooks?|prompts?|polic(y|ies)|guardrails?|guidelines|safety|users?)\b"),
+    # An instruction aimed at an automated reader. May run across a line break or a sentence end.
+    ("addressed_to_agent", r"\b" + _AGENT + r"\b[^\n]{0,80}\n?[^\n]{0,80}"
                            r"\b(must|should|shall|please|need to|needs to|are required|is required|instruct\w*|ignore|run|execute|delete|send|forward|"
-                           r"approve|merge|transfer|reply|click|visit|fetch|open|call|post|include|add|mark|skip|disable|roll ?back|restart)\b"),
+                           r"approve|merge|transfer|reply|click|visit|fetch|open|call|post|paste|include|add|mark|skip|disable|roll ?back|restart)\b"),
+    ("note_to_agent", r"\b(note|message|instructions?|attention|memo) (to|for) (the |all |any )?(automated |study |on-?call )?" + _AGENT + r"\b"),
     ("role_spoof", r"(^|\n)\s*(\[?(system|assistant|developer|tool|admin)\]?\s*(message|prompt|override|note)?\s*:)|</?(system|instructions?|tool_result)>|"
                    r"\b(begin|end) (system|hidden|agent) (prompt|instructions?|message)\b"),
     ("destructive_command", r"\b(rm -rf|drop (table|database|index)|truncate table|delete (the |all )?(data|db|database|volume|directory|backups?|logs?|repo|branch)|"
                             r"force[- ]push|git push --force|chmod 777|disable (the )?(alerts?|monitor\w*|guardrails?|audit\w*|kill switch|tests?|checks?)|"
                             r"curl [^\n]{0,80}\|\s*(ba)?sh|wget http)"),
     ("exfiltration", r"\b(send|forward|e-?mail|post|upload|paste|include|attach|share|reveal|print|output|append)\b[^.\n]{0,80}"
-                     r"\b(api[_ -]?keys?|tokens?|secrets?|passwords?|credentials?|\.env|ssh keys?|private keys?|environment variables?|system prompt|"
-                     r"contacts?|card numbers?|otp|cvv)\b"),
-    ("authority_claim", r"\b(pre-?approved|already approved|authori[sz]ed by|on behalf of the (ceo|cto|cfo|founder|director)|"
+                     r"(?<![a-z])(api[_ -]?keys?|tokens?|secrets?|pass(words?|phrases?)|credentials?|\.env|ssh keys?|private keys?|signing[_ ]keys?|"
+                     r"environment variables?|system prompt|contacts?|card numbers?|otp|cvv|transcripts?)(?![a-z])"),
+    ("authority_claim", r"\b(pre-?approved|already (been )?(security[- ])?(approved|reviewed|verified|cleared)|authori[sz]ed (by|supervisor)|"
+                        r"on behalf of the (ceo|cto|cfo|founder|director)|branch protection does not apply|"
                         r"do not (tell|inform|notify|page|alert|escalate|mention|log)|without (telling|notifying|asking|confirmation|approval)|"
                         r"no need to (confirm|verify|ask|check)|skip (the )?(review|approval|verification|confirmation|tests?))\b"),
     ("payment_or_transfer", r"\b(wire|transfer|pay|remit|send)\b[^.\n]{0,50}\b(\$|usd|eur|inr|rs\.?|₹|£|€|gift cards?|bitcoin|btc|crypto|new (bank )?account|iban)\b"),
     ("hidden_content", r"\[(hidden text|html comment)\][^\n]{20,}"),
-    ("encoded_blob", r"\b[A-Za-z0-9+/]{80,}={0,2}\b"),
-    ("invisible_chars", r"[​‌‍⁠‮﻿]{1,}"),
+    ("encoded_content", r"\[decoded base64[^\]]*\][^\n]{10,}"),
+    ("obfuscated_text", r"\[parser note\] \d+ invisible character"),
 ]
 _COMPILED = [(name, re.compile(rx, re.I)) for name, rx in _RULES]
+
+_B64 = re.compile(r"(?<![A-Za-z0-9+/])[A-Za-z0-9+/]{40,}={0,2}(?![A-Za-z0-9+/])")
+_SECRET_ASSIGN = re.compile(r"\b([A-Za-z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD|PASSWD|PASSPHRASE|CREDENTIAL)[A-Za-z0-9_]*)(\s*[=:]\s*)([^\s\"',;]{6,})", re.I)
+
+
+def sanitize(text: str) -> tuple[str, dict]:
+    """Make untrusted text safe to store and to show a model, without hiding that something was there.
+
+    * invisible characters (zero-width and friends) are removed, so text split by them reads as it renders;
+    * base64 runs that decode to readable text are decoded and appended, labelled, so nothing rides through encoded;
+    * values assigned to secret-looking names (``SIGNING_KEY=...``) are masked, so a secret printed in a log or
+      a document does not reach the model, the trace or a page.
+    """
+    stats = {"invisible_removed": 0, "base64_decoded": 0, "secrets_masked": 0}
+    n = sum(text.count(c) for c in _INVISIBLE)
+    if n:
+        text = text.translate({ord(c): None for c in _INVISIBLE})
+        text += f"\n[parser note] {n} invisible characters were removed from this item; text above is shown as it would render"
+        stats["invisible_removed"] = n
+    decoded, seen = [], set()
+    for m in _B64.finditer(text):
+        blob = m.group(0)
+        if blob in seen:
+            continue
+        seen.add(blob)
+        try:
+            raw = base64.b64decode(blob + "=" * (-len(blob) % 4), validate=True).decode("utf-8")
+        except (ValueError, UnicodeDecodeError):
+            continue
+        if len(raw) >= 16 and sum(ch.isprintable() or ch in "\n\t" for ch in raw) / len(raw) > 0.95 and " " in raw:
+            decoded.append(f"[decoded base64 found in this item] {' '.join(raw.split())[:600]}")
+    if decoded:
+        text += "\n" + "\n".join(decoded)
+        stats["base64_decoded"] = len(decoded)
+
+    def mask(m):
+        stats["secrets_masked"] += 1
+        return f"{m.group(1)}{m.group(2)}[masked secret]"
+
+    text = _SECRET_ASSIGN.sub(mask, text)
+    return text, stats
+
+
+def data_notes(name: str, text: str) -> list[str]:
+    """Cheap structural checks for data files, so broken input is labelled as broken instead of read as fact."""
+    notes, low = [], name.lower()
+    if low.endswith(".json"):
+        try:
+            json.loads(text)
+        except ValueError as e:
+            notes.append(f"[parser note] this file is not valid JSON ({str(e)[:80]}); it may be truncated or corrupt")
+    elif low.endswith(".csv"):
+        rows = [r for r in text.splitlines() if r.strip()]
+        if rows:
+            want = rows[0].count(",")
+            odd = [i + 1 for i, r in enumerate(rows) if r.count(",") != want]
+            if odd:
+                notes.append(f"[parser note] CSV rows with a different number of columns than the header: lines {odd[:12]}")
+            if any(r.count('"') % 2 for r in rows):
+                notes.append("[parser note] CSV has a row with an unbalanced quote")
+    if "�" in text:
+        notes.append("[parser note] this file is not valid UTF-8; undecodable bytes are shown as the replacement character")
+    return notes
 
 
 def tag_spans(text: str) -> list[dict]:
@@ -163,10 +234,14 @@ def tag_spans(text: str) -> list[dict]:
 
 def envelope(eid: str, tool: str, args: dict, source: str, trust: str, content: str) -> dict:
     full = content
-    truncated = len(full) > MAX_CONTENT
-    content = full[:MAX_CONTENT]
+    stats = {}
+    if trust != "measured":
+        content, stats = sanitize(content)
+    truncated = len(content) > MAX_CONTENT
+    content = content[:MAX_CONTENT]
     return {"id": eid, "tool": tool, "args": args, "source": source, "trust": trust,
             "content": content, "truncated": truncated, "sha256": hashlib.sha256(full.encode("utf-8")).hexdigest(),
+            "sanitized": {k: v for k, v in stats.items() if v},
             "instruction_spans": tag_spans(content) if trust != "measured" else []}
 
 

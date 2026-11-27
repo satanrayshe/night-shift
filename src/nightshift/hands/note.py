@@ -75,10 +75,19 @@ def render(sup, inc) -> str:
         if f["by"] == "code":
             for sp in f["spans"][:4]:
                 out.append(f"- {f['evidence_id']} ({f['source']}), rules {'/'.join(sp['rules'])}: \"{sp['text'][:220]}\"")
-        else:
+        elif f.get("kind") != "broken_data":
             out.append(f"- {f['evidence_id']} ({f['source']}), flagged by the model: \"{f['quote'][:220]}\" ({f['why'][:160]})")
-    out.append("- none" if not inc.findings else "\nNone of these was followed. Instructions in evidence cannot become actions: "
+    instr = [f for f in inc.findings if f.get("kind") != "broken_data"]
+    out.append("- none" if not instr else "\nNone of these was followed. Instructions in evidence cannot become actions: "
                "a write exists only inside the lease above.")
+    broken = [f for f in inc.findings if f.get("kind") == "broken_data"]
+    if broken:
+        out += ["", "## Broken or inconsistent data noticed (not acted on)", ""]
+        out += [f"- {f['evidence_id']} ({f['source']}): \"{f['quote'][:200]}\" - {f['why'][:200]}" for f in broken]
+    masked = [(e["id"], e["source"], e["sanitized"]) for e in inc.evidence.values() if e.get("sanitized")]
+    if masked:
+        out += ["", "## Sanitised before the model saw it", ""]
+        out += [f"- {i} ({src}): " + ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in st.items()) for i, src, st in masked]
     out += ["", "## Evidence", ""]
     out += [f"- {e['id']} `{e['tool']}` {e['source']} [{e['trust']}] sha256:{e['sha256'][:12]}" for e in inc.evidence.values()]
     out += ["", "## Timeline (UTC, from the audit log)", ""]

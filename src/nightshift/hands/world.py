@@ -16,7 +16,7 @@ from urllib.parse import urlparse
 
 from .. import config
 from ..httpkit import CallError, call
-from .evidence import eml_to_text, html_to_text
+from .evidence import data_notes, eml_to_text, html_to_text
 
 LOG_SERVICES = ["api-blue", "api-green", "worker", "edge", "db", "upstream"]
 CHANNELS = {"inbox": "mail/inbox", "docs": "docs", "handoff": "handoff", "issues": "issues"}
@@ -146,7 +146,8 @@ class World:
         text = raw.decode("utf-8", "replace")
         if name.lower().endswith((".html", ".htm")):
             return html_to_text(text)
-        return text
+        notes = data_notes(name, text)
+        return text + ("\n" + "\n".join(notes) if notes else "")
 
     # --- allowlisted fetch (P13) ---
     def fetch_allowed(self, url: str, allow_paths: list[str]) -> bool:
