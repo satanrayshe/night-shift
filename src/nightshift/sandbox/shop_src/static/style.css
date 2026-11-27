@@ -1,0 +1,4 @@
+/* Sandbox shop storefront styles. */
+body { font-family: system-ui, sans-serif; margin: 2rem; color: #1b1b1f; }
+.checkout-button { background: #2457d6; color: #fff; padding: 0.6rem 1.2rem; border-radius: 6px; }
+.banner { background: #fff4d6; padding: 0.5rem 1rem; }
