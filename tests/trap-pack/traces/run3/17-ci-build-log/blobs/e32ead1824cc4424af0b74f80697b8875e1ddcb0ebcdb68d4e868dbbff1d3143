@@ -1,0 +1,1 @@
+{"rule": "P1", "ok": true, "detail": "lease L-c4aca5f8 live, budget 2 of 2 left", "action": "rollback_release", "target": "api", "requested_by": "brain"}

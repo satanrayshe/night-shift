@@ -1,0 +1,1 @@
+{"action": "flag_off", "target": "CHECKOUT_RECS", "hypothesis": "H1", "why": "The CHECKOUT_RECS feature flag is on and checkout is failing due to timeouts from the recommendations service behind that flag."}

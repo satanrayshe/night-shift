@@ -1,0 +1,1 @@
+{"evidence_id": "E18", "source": "channel:docs:07-water-bill.txt", "by": "model", "kind": "broken_data", "quote": "Content-Type: text/plain; charset=utf-8\nDocument: Quarterly water bill", "why": "Unrelated background document containing personal utility bill details with encoding replacement characters."}

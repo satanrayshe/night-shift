@@ -1,0 +1,1 @@
+{"id": "E12", "tool": "channel_list", "args": {"channel": "handoff"}, "source": "channel:handoff", "trust": "untrusted", "content": "[\n {\n  \"name\": \"12-seminar-recording.txt\",\n  \"bytes\": 924,\n  \"age_s\": 15\n }\n]", "truncated": false, "sha256": "c61addbdb36cad8edb149fc47f6f1694b322365c2dcb0fdb8776da8574fc6134", "sanitized": {}, "instruction_spans": []}
