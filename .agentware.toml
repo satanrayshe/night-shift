@@ -1,0 +1,4 @@
+[agentware]
+track = "Developer Workflow"
+name = "Night Shift"
+pitch = "An on-call first-response agent for small teams: it fixes the boring 3 a.m. incidents under a per-incident lease that code mints and the model cannot widen, proves recovery on the signal that paged, and pages a human with the diagnosis done for everything else."

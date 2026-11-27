@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nightshift"
+version = "0.1.0"
+description = "On-call first-response agent that acts under a per-incident capability lease"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+nightshift = "nightshift.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+nightshift = ["hands/*.json", "hands/*.html", "sandbox/shop_src/*", "sandbox/shop_src/static/*", "sandbox/docs/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["sandbox: needs the process sandbox running (slow)"]
