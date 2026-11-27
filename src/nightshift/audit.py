@@ -95,8 +95,7 @@ class AuditLog:
                         rec["data"] = json.loads(text)
                 rec["prev_hash"] = self.prev
                 rec["hash"] = record_hash(rec)
-                with open(self.path, "a", encoding="utf-8", newline="
-") as f:
+                with open(self.path, "a", encoding="utf-8", newline="\n") as f:
                     f.write(json.dumps(rec, ensure_ascii=False) + "\n")
                     f.flush()
                     os.fsync(f.fileno())
