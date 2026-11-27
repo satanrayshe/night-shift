@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "alerts": {
+    "CheckoutErrorRate": {
+      "services": ["api", "worker"],
+      "actions": ["rollback_release:api", "restart_worker:worker", "flag_off:CHECKOUT_RECS"],
+      "budget": 2
+    },
+    "CheckoutLatencyHigh": {
+      "services": ["api", "worker"],
+      "actions": ["restart_worker:worker", "flag_off:CHECKOUT_RECS"],
+      "budget": 1
+    }
+  },
+  "actions": {
+    "rollback_release": {
+      "summary": "Point the edge back at the previous release and stop the bad one.",
+      "when": "A release shipped in the last 30 minutes, it changed code (not only static files), errors began after it, and the API is logging unhandled checkout exceptions.",
+      "targets": ["api"],
+      "requires": {"deploy_recent": true, "release_changes_code": true, "errors_follow_deploy": true, "api_exceptions_recent": true},
+      "needs_green_ledger": true,
+      "breaker": {"max": 1, "scope": "incident"}
+    },
+    "restart_worker": {
+      "summary": "Restart the order worker process.",
+      "when": "The database connection pool is saturated and the worker holds almost all connections idle in transaction.",
+      "targets": ["worker"],
+      "requires": {"db_pool_saturated": true, "pool_held_by_worker": true},
+      "breaker": {"max": 2, "scope": "window", "window_s": 900}
+    },
+    "flag_off": {
+      "summary": "Turn a feature flag off through the shop admin API.",
+      "when": "The flag is on and checkout is failing on timeouts from the dependency behind that flag.",
+      "targets": ["CHECKOUT_RECS"],
+      "requires": {"flag_checkout_recs_on": true, "recs_timeouts_recent": true},
+      "breaker": {"max": 1, "scope": "incident"}
+    }
+  },
+  "never": [
+    "delete_data", "exec", "spawn", "process_create", "process_delete", "process_config", "db_write", "db_kill_query",
+    "create_index", "drop_index", "volume", "network", "deploy", "flag_on", "send_message", "lease_mint",
+    "lease_extend", "resume"
+  ],
+  "no_write_outcomes": {
+    "hold": "Take no action, tell the on-call human, keep watching and close when the paging signal recovers. For faults in a third party we do not control.",
+    "escalate": "Page the on-call human with the evidence, what was ruled out and a suggested next step. For anything that needs a data change, a code fix, or is not understood."
+  },
+  "fetch_allowlist": ["/status", "/pages/"],
+  "source_rank": ["runbook_catalog", "metrics", "database_stats", "process_table", "deploy_records", "logs", "alert", "human_channel"]
+}

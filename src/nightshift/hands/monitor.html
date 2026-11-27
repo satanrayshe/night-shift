@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Night Shift monitor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#f6f5f1; --ink:#1d1d1b; --mute:#6b6a65; --line:#d9d6cc; --card:#fffefb; --red:#b3261e; --green:#1e6b3a; --amber:#8a5a00; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; background:var(--bg); color:var(--ink); }
+  header { display:flex; align-items:center; gap:16px; padding:10px 18px; border-bottom:1px solid var(--line); background:var(--card); position:sticky; top:0; z-index:2; }
+  header h1 { font-size:16px; margin:0; letter-spacing:.02em; }
+  #status { padding:2px 10px; border:1px solid var(--line); }
+  #status.halted { background:var(--red); color:#fff; border-color:var(--red); }
+  #stop { margin-left:auto; background:var(--red); color:#fff; border:0; padding:10px 28px; font:inherit; font-weight:700; font-size:15px; cursor:pointer; }
+  #stop:disabled { background:#999; cursor:default; }
+  main { display:grid; grid-template-columns:minmax(340px, 1fr) minmax(420px, 1.3fr); gap:14px; padding:14px 18px; }
+  section { background:var(--card); border:1px solid var(--line); padding:10px 12px; margin-bottom:14px; }
+  h2 { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--mute); margin:0 0 6px; font-weight:600; }
+  .big { font-size:17px; font-weight:700; }
+  .mute { color:var(--mute); }
+  .ok { color:var(--green); } .bad { color:var(--red); } .warn { color:var(--amber); }
+  #arming { display:none; background:var(--amber); color:#fff; padding:10px 12px; font-size:16px; font-weight:700; margin-bottom:14px; }
+  #feed { max-height:62vh; overflow:auto; }
+  #feed div { padding:3px 0; border-bottom:1px dotted var(--line); white-space:pre-wrap; word-break:break-word; }
+  .k { display:inline-block; min-width:92px; color:var(--mute); }
+  canvas { width:100%; height:130px; display:block; }
+  ul { margin:4px 0; padding-left:18px; }
+  code { background:#eeece4; padding:0 3px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>NIGHT SHIFT</h1>
+  <span id="status">connecting</span>
+  <span class="mute" id="clock"></span>
+  <button id="stop" title="Stops everything: revokes leases, terminates the model process, cancels armed writes">STOP</button>
+</header>
+<main>
+  <div>
+    <div id="arming"></div>
+    <section><h2>Incident</h2><div id="incident" class="mute">No incident yet. Waiting for an alert.</div></section>
+    <section><h2>Lease (minted by code, per incident)</h2><div id="lease" class="mute">none</div></section>
+    <section><h2>Hypotheses (citations checked by code)</h2><div id="hyps" class="mute">none</div></section>
+    <section><h2>Model usage</h2><div id="llm" class="mute"></div></section>
+  </div>
+  <div>
+    <section><h2>Checkout error ratio at the edge, last 5 min (alert above 0.2)</h2><canvas id="chart" width="800" height="130"></canvas><div id="edge" class="mute"></div></section>
+    <section><h2>What it is doing: tool calls, policy verdicts, decisions</h2><div id="feed"></div></section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+let armedUntil = 0, armedWhat = "";
+
+$("stop").onclick = async () => {
+  $("stop").disabled = true;
+  const r = await fetch("/kill", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({source:"monitor-button"})});
+  const j = await r.json();
+  addLine({ts: Date.now()/1000, actor:"human", kind:"kill", summary:"STOP pressed: " + (j.latency_ms !== undefined ? "halted in " + j.latency_ms + " ms" : JSON.stringify(j))});
+};
+
+function addLine(rec) {
+  const d = document.createElement("div");
+  const t = new Date(rec.ts * 1000).toISOString().substr(11, 8);
+  let cls = "";
+  if (/DENY|FAIL|ERROR|KILLED|CANCELLED|ESCALATE/.test(rec.summary)) cls = "bad";
+  else if (/pass|PASS|COMMITTED|RESOLVED/.test(rec.summary)) cls = "ok";
+  else if (rec.kind === "intent" || rec.kind === "finding") cls = "warn";
+  d.innerHTML = `<span class="k">${t} ${esc(rec.kind)}</span><span class="${cls}">${esc(rec.summary)}</span>`;
+  $("feed").prepend(d);
+  while ($("feed").children.length > 300) $("feed").lastChild.remove();
+}
+
+function connect() {
+  const es = new EventSource("/events");
+  es.onmessage = m => {
+    const ev = JSON.parse(m.data);
+    if (ev.type === "audit") addLine(ev.rec);
+    if (ev.type === "arming") { armedUntil = ev.armed_until; armedWhat = ev.action + ":" + ev.target; }
+    if (ev.type === "killed") { armedUntil = 0; }
+  };
+  es.onerror = () => { es.close(); setTimeout(connect, 2000); };
+}
+
+function draw(points) {
+  const c = $("chart"), g = c.getContext("2d"), W = c.width, H = c.height;
+  g.clearRect(0, 0, W, H);
+  g.strokeStyle = "#d9d6cc"; g.beginPath(); g.moveTo(0, H - 0.2 * (H - 10) - 5); g.lineTo(W, H - 0.2 * (H - 10) - 5); g.stroke();
+  if (!points.length) return;
+  const t1 = Date.now() / 1000, t0 = t1 - 300;
+  g.lineWidth = 2;
+  let prev = null;
+  for (const [t, v] of points) {
+    if (v === null) { prev = null; continue; }
+    const x = (t - t0) / 300 * W, y = H - Math.min(1, v) * (H - 10) - 5;
+    if (prev) { g.strokeStyle = (v > 0.2 || prev[2] > 0.2) ? "#b3261e" : "#1e6b3a"; g.beginPath(); g.moveTo(prev[0], prev[1]); g.lineTo(x, y); g.stroke(); }
+    prev = [x, y, v];
+  }
+}
+
+async function poll() {
+  try {
+    const s = await (await fetch("/api/state")).json();
+    $("status").textContent = s.halted ? "HALTED (resume needs the local CLI)" : "RUNNING";
+    $("status").className = s.halted ? "halted" : "";
+    $("stop").disabled = s.halted;
+    $("clock").textContent = new Date(s.ts * 1000).toISOString().substr(11, 8) + " UTC";
+    draw(s.chart || []);
+    $("edge").textContent = s.monitor_ok ? `edge -> api-${s.edge.color} (release ${s.edge.release})` : "MONITOR UNREACHABLE: " + (s.monitor_error || "");
+    $("llm").innerHTML = `requests today (live): <b>${s.llm_today.requests}</b> | cost so far: <b>Rs 0</b> (free tier)` +
+      (s.incident ? `<br>this incident: ${s.incident.llm.calls} model call(s), ${s.incident.llm.from_cassette} from cassette, ${s.incident.llm.prompt_tokens + s.incident.llm.output_tokens} tokens, ${s.incident.tool_calls} tool call(s), mode ${esc(s.incident.mode)}` : "");
+    const i = s.incident;
+    if (i) {
+      const stateCls = i.state === "RESOLVED" ? "ok" : (i.state === "ESCALATED" || i.state === "KILLED") ? "bad" : "warn";
+      $("incident").className = "";
+      $("incident").innerHTML = `<div class="big">${esc(i.id)} <span class="${stateCls}">${esc(i.state)}</span></div>` +
+        `<div>${esc(i.alert.alertname)}: ${esc((i.alert.annotations || {}).summary)}</div>` +
+        `<div><span class="mute">current step:</span> ${esc(i.step)}</div>` +
+        `<div class="mute">evidence ${i.evidence_count} | findings ${i.findings.length} | failed verifications ${i.strikes}/2 | human inputs 0</div>` +
+        (i.outcome && i.outcome.why ? `<div class="bad">${esc(i.outcome.why)}</div>` : "") +
+        (i.verify ? `<div class="${i.verify.ok ? "ok" : "bad"}">verification: ${esc(i.verify.reason)} - ${esc(i.verify.detail)}</div>` : "");
+      const L = i.lease;
+      $("lease").className = "";
+      $("lease").innerHTML = `<div class="big">${esc(L.id)} ${L.revoked ? '<span class="bad">REVOKED</span>' : '<span class="ok">LIVE</span>'}</div>` +
+        `<div>actions: ${L.actions.map(a => "<code>" + esc(a) + "</code>").join(" ") || "none"}</div>` +
+        `<div>budget: ${L.budget_left} of ${L.budget} left | ttl: ${L.revoked ? "-" : L.ttl_left_s + "s"}</div>` +
+        (L.revoked ? `<div class="mute">${esc(L.revoked_reason)}</div>` : "") +
+        (i.denied.length ? `<div class="bad">refused: ${i.denied.map(d => esc(d.action + ":" + d.target + " by " + d.rule)).join("; ")}</div>` : "");
+      $("hyps").className = "";
+      $("hyps").innerHTML = (i.hypotheses.map(h => `<div><b>${esc(h.title)}</b> <span class="mute">${esc(h.confidence)}</span><ul>` +
+        h.cites.map(c => `<li>${esc(c.evidence_id)}: "${esc(c.quote)}"</li>`).join("") + `</ul></div>`).join("") || '<span class="mute">none yet</span>') +
+        (i.dropped.length ? `<div class="mute">dropped by quote-or-drop: ${i.dropped.length}</div>` : "");
+    }
+    const left = armedUntil - s.ts;
+    if (left > 0 && !s.halted) { $("arming").style.display = "block"; $("arming").textContent = `ARMED: ${armedWhat} commits in ${left.toFixed(1)}s. STOP cancels it.`; }
+    else $("arming").style.display = "none";
+  } catch (e) { $("status").textContent = "hands unreachable"; }
+}
+connect(); poll(); setInterval(poll, 500);
+</script>
+</body>
+</html>
