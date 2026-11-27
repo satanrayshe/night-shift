@@ -45,13 +45,21 @@
     "hold": {
       "summary": "Take no action, tell the on-call human, keep watching and close when the paging signal recovers. Only for an outage of the payment provider, which the team does not control.",
       "when": "The API is logging payment-provider errors right now. A vendor email or status page alone is not enough.",
-      "requires": {"payments_failing": true}
+      "requires": {"payments_failing_now": true}
     },
     "escalate": {
       "summary": "Page the on-call human with the evidence, what was ruled out and a suggested next step. For anything that needs a data change, a code fix, or is not understood.",
       "when": "Always available."
     }
   },
+  "guidance": [
+    "An error-ratio alert means requests are failing: find the error in the logs of the active API colour first, then decide which dependency or change it points at.",
+    "A latency alert means requests are slow, not failing: look at db_statements for a statement whose recent_mean_ms stands far above the rest and run db_explain on it. A plan that says SCAN on a large table means a missing index. That needs a schema change: escalate with the statement, the plan and the index to add.",
+    "A release is only a suspect if it changed code and the API is logging unhandled exceptions from that code. A release that touched only static files cannot break checkout.",
+    "'too many clients' or a saturated connection pool is a database-connection problem: db_activity shows which client holds the connections and in what state.",
+    "Errors that the logs do not explain through the API, the worker, the database, a flag or the payment provider (for example TLS or certificate errors at the edge, or a disk that is full) are outside this catalog: escalate and say what you ruled out.",
+    "Hold is only for a payment-provider outage that is happening now. If the provider has recovered or its errors are not in the current logs, hold is the wrong outcome."
+  ],
   "fetch_allowlist": ["/status", "/pages/"],
   "source_rank": ["runbook_catalog", "metrics", "database_stats", "process_table", "deploy_records", "logs", "alert", "human_channel"]
 }

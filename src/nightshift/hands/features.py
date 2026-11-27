@@ -45,6 +45,7 @@ def compute(world, alert: dict | None = None) -> dict:
         f["recs_timeouts_recent"] = f["recs_timeouts_count"] >= 5
         f["payments_errors_count"] = world.log_count(f"api-{up['color']}", "payments upstream returned", 60)
         f["payments_failing"] = f["payments_errors_count"] >= 5
+        f["payments_failing_now"] = world.log_count(f"api-{up['color']}", "payments upstream returned", 20) >= 3
 
     def pool():
         act = world.db_activity()

@@ -56,11 +56,12 @@ def similarity(a: list[str], b: list[str]) -> float:
 
 
 class LLM:
-    def __init__(self, report=lambda rec: None):
+    def __init__(self, report=lambda rec: None, prompt_version: str = ""):
         self.mode = os.environ.get("NS_LLM_MODE") or ("live" if os.environ.get("GEMINI_API_KEY") else "replay")
         self.model = os.environ.get("NS_MODEL") or DEFAULT_MODEL
         self._key = os.environ.get("GEMINI_API_KEY") or ""
-        self.cassettes = Path(os.environ.get("NS_CASSETTE_DIR") or "cassettes")
+        # Recordings are only valid for the prompt they were made with, so each prompt version has its own folder.
+        self.cassettes = Path(os.environ.get("NS_CASSETTE_DIR") or "cassettes") / (prompt_version or "any")
         self.fault = os.environ.get("NS_LLM_FAULT", "")
         self.report = report
         self.calls = 0

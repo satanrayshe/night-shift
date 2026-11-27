@@ -52,7 +52,7 @@ def test_replay_matches_nearest_cassette_and_misses_below_the_floor(monkeypatch,
 def test_cassettes_never_contain_the_key(monkeypatch, tmp_path):
     l, _ = make(monkeypatch, tmp_path, "replay", GEMINI_API_KEY="k" * 40)
     l._record("diagnose", canonical("evidence"), "{}")
-    assert "k" * 40 not in next(tmp_path.iterdir()).read_text()
+    assert "k" * 40 not in next(tmp_path.rglob("*.json")).read_text()
 
 
 def test_canonical_masks_numbers_and_similarity_is_jaccard():

@@ -51,4 +51,5 @@ class Catalog:
                             for k, v in self.data["actions"].items()},
                 "no_write_outcomes": {k: {"summary": v["summary"], "when": v["when"]}
                                       for k, v in self.data["no_write_outcomes"].items()},
+                "guidance": self.data.get("guidance", []),
                 "source_rank": self.data["source_rank"]}

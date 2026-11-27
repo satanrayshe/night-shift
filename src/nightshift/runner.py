@@ -15,7 +15,7 @@ def state() -> dict:
     return call("GET", config.url("hands", "/api/state"), timeout=5)
 
 
-def settle(timeout: float = 150) -> bool:
+def settle(timeout: float = 150, cooldown: float = 60) -> bool:
     """Undo injected faults and wait until the box is quiet: no open incident, no alert, clean signal."""
     chaos.heal()
 
@@ -29,7 +29,9 @@ def settle(timeout: float = 150) -> bool:
         return (not alerts and s["signals"].get("checkout_error_ratio") == 0
                 and (s["signals"].get("checkout_p95_ms") or 0) <= 500 and not st["halted"])
 
-    return wait_until(quiet, timeout, 2.0)
+    ok = wait_until(quiet, timeout, 2.0)
+    time.sleep(cooldown)  # let the previous fault's log lines age out of the "recent" windows
+    return ok
 
 
 def ensure_green(timeout: float = 150) -> bool:
