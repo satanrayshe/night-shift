@@ -1,2 +1,7 @@
 * text=auto eol=lf
 *.png binary
+# Traces are evidence: stored byte for byte so blob hashes still verify after a clone.
+traces/** -text
+tests/**/traces/** -text
+cassettes/** -text
+*.jsonl -text

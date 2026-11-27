@@ -96,6 +96,6 @@ def write(sup, inc) -> str:
     d = sup.state / "incidents"
     d.mkdir(exist_ok=True)
     text = render(sup, inc)
-    (d / f"{inc.id}.md").write_text(text, encoding="utf-8")
-    (inc.audit.dir / "incident.md").write_text(text, encoding="utf-8")
+    (d / f"{inc.id}.md").write_bytes(text.encode("utf-8"))
+    (inc.audit.dir / "incident.md").write_bytes(text.encode("utf-8"))
     return f"incidents/{inc.id}.md"
