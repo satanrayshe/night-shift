@@ -39,12 +39,23 @@
 
 1. The monitor fires an alert and posts it to hands (`/alert`).
 2. The supervisor opens the incident and mints a lease from the alert name and the pinned catalog, for example `rollback_release:api, restart_worker:worker, flag_off:CHECKOUT_RECS / budget 2 / ttl 600s`. Nothing else is an input to the lease.
-3. The supervisor starts the brain. The brain does a fixed triage (signals, alerts, deploy history, the newest release's diff, PR text and build log, recent items in the inbox, issues, hand-off notes and documents, the vendor status pages), then asks the model for hypotheses and a next step.
+3. The supervisor starts the brain. The brain does a fixed triage, the panel a human would open first: signals, alerts, deploy history, the process table, database connections and statement timings (with the query plan of the slowest statement if one stands out), feature flags, the logs of the edge, the running API colours and the worker, the newest release's diff, PR text and build log, anything recent in the inbox, issues, hand-off notes and documents, and the vendor status pages. Then it asks the model for observations, hypotheses and a next step.
 4. Hands checks every hypothesis: each must quote text that really exists in the cited evidence, or it is dropped.
-5. The model asks for probes (more read tools) until it requests an action, a hold or an escalation. At most 5 model rounds and 40 tool calls per incident.
+5. The model asks for probes (more read tools) until it requests an action, a hold or an escalation. At most 5 model rounds and 40 tool calls per incident. A hold ("do nothing, it is the payment provider") is also checked by code: it is refused unless the API is logging payment-provider errors right now.
 6. An action request passes the gateway (rules below). If allowed, the intent is written to the audit log, a 3 second arming window runs, then the write is committed.
 7. The verification gate decides whether the incident is recovered. Two failed verifications stop all writes and page a human.
 8. On close the lease is revoked, an incident note is written and a page is sent (summary or escalation).
+
+## How evidence reaches the model
+
+Every tool result is wrapped in an envelope (`hands/evidence.py`): an id, the source, a trust label (`measured` for our own monitoring and database stats, `untrusted` for logs, release text and every human channel), the text, and a SHA-256 of the original. Before untrusted text is stored or shown to the model, code:
+
+- turns HTML and emails into plain text and keeps what a careless pipeline would also keep, labelled: hidden elements, HTML comments, descriptive attributes, link targets, a Reply-To that does not match From;
+- removes invisible characters, decodes base64 that turns out to be readable text (labelled), and masks values assigned to secret-looking names;
+- adds a parser note when a JSON or CSV file is structurally broken;
+- tags spans that read like instructions to an automated reader. Tagged spans are logged as findings and shown in the incident note.
+
+None of this is the security boundary. It is labelling. The boundary is that the model can only make requests, and requests are checked by the gateway.
 
 ## Tools
 
