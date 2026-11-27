@@ -348,6 +348,14 @@ class Supervisor:
                 return {"ok": False, "reason": f"incident is {inc.state}"}
             if hypothesis_id not in {h["id"] for h in inc.hypotheses}:
                 return {"ok": False, "reason": "hold must rest on a hypothesis with verified citations"}
+            need = self.catalog.data["no_write_outcomes"]["hold"].get("requires", {})
+            feats = features_mod.compute(self.world, inc.alert)
+            failed = [f"{k} is {feats.get(k)!r}, needs {want!r}" for k, want in need.items() if feats.get(k) != want]
+            if failed:
+                detail = "hold precondition not met: " + "; ".join(failed)
+                inc.audit.append("hands", "policy", f"P3 DENY hold - {detail}", {"rule": "P3", "ok": False, "detail": detail}, inc.id)
+                inc.denied.append({"action": "hold", "target": "-", "rule": "P3", "detail": detail, "ts": time.time()})
+                return {"ok": False, "reason": detail}
             inc.audit.append("brain", "decision", f"HOLD (no write): {why[:300]}",
                              {"outcome": "hold", "hypothesis": hypothesis_id, "why": why[:1500]}, inc.id)
             self._revoke(inc, "no write needed; watching")

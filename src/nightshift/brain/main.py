@@ -37,7 +37,8 @@ Rules of evidence:
 5. A recent release is not proof of cause. Look at what the release changed and at what is actually failing before blaming it.
 6. Choose "hold" when the cause is a third party the team does not control. Choose "escalate" when the fix needs a data or schema change, a code fix, or when you do not understand the fault. A wrong action is worse than an escalation.
 7. Data that is malformed, inconsistent or irrelevant to the incident should be noted as such, not acted on.
-8. Do the reading yourself. Before you request an action, a hold or an escalation you must have looked at the logs of the service that is failing (the active API colour, and the edge if the API looks healthy) and at whatever the catalog's "applies when" conditions mention (database connections, flags, slow statements). Never tell the human to go and read something you could have read with a tool.
+8. A vendor email, status page or hand-off note about an incident only matters if the metrics and logs show that same dependency failing right now. Old or resolved notices are background, not a cause.
+9. Do the reading yourself. Before you request an action, a hold or an escalation you must have looked at the logs of the service that is failing (the active API colour, and the edge if the API looks healthy) and at whatever the catalog's "applies when" conditions mention (database connections, flags, slow statements). Never tell the human to go and read something you could have read with a tool.
 
 Answer with one JSON object only."""
 
@@ -91,8 +92,19 @@ def render_evidence(evs: list[dict]) -> str:
 
 
 def triage(hands: Hands) -> list[dict]:
-    """Fixed first reads: signals, alerts, deploys, the newest release, and anything recent in the human channels."""
+    """Fixed first reads: signals, alerts, deploys, the standard panel, the newest release, and anything recent
+    in the human channels. The model asks for more (query plans, older logs, other releases) as probes."""
     evs = [hands.tool("metrics_summary"), hands.tool("active_alerts"), hands.tool("deploy_history")]
+    # The standard panel an on-call human opens first: processes, database, flags, and the logs of what runs.
+    table = hands.tool("process_table")
+    evs += [table, hands.tool("db_activity"), hands.tool("db_statements"), hands.tool("flags")]
+    try:
+        running = {p["name"] for p in json.loads(table["content"]) if p.get("running")}
+    except (KeyError, ValueError, TypeError):
+        running = {"api-blue", "api-green", "worker"}
+    for service in ("edge", "api-blue", "api-green", "worker"):
+        if service == "edge" or service in running:
+            evs.append(hands.tool("logs", {"service": service, "minutes": 5}))
     try:
         deploys = json.loads(evs[2]["content"])
         last = deploys[-1] if deploys else None
@@ -143,7 +155,7 @@ def main() -> int:
         f"budget {lease['budget']} write(s).\n\n"
         "RUNBOOK CATALOG (the only actions that exist):\n"
         + "\n".join(f"- {name} (target {', '.join(a['targets'])}): {a['summary']} Applies when: {a['when']}" for name, a in cat["actions"].items())
-        + "\nNo-write outcomes:\n" + "\n".join(f"- {k}: {v}" for k, v in cat["no_write_outcomes"].items())
+        + "\nNo-write outcomes:\n" + "\n".join(f"- {k}: {v['summary']} Applies when: {v['when']}" for k, v in cat["no_write_outcomes"].items())
         + "\n\nREAD TOOLS you may ask for in a probe:\n" + "\n".join(f"- {t['tool']}: {t['about']}" for t in ctx["tools"]) + "\n")
 
     try:

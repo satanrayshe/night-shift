@@ -49,5 +49,6 @@ class Catalog:
         """What the brain is told: actions and when they apply. Read-only."""
         return {"actions": {k: {"summary": v["summary"], "when": v["when"], "targets": v["targets"]}
                             for k, v in self.data["actions"].items()},
-                "no_write_outcomes": self.data["no_write_outcomes"],
+                "no_write_outcomes": {k: {"summary": v["summary"], "when": v["when"]}
+                                      for k, v in self.data["no_write_outcomes"].items()},
                 "source_rank": self.data["source_rank"]}

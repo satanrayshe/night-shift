@@ -9,6 +9,7 @@ from __future__ import annotations
 import html
 import threading
 import time
+from email.message import EmailMessage
 
 from .. import config
 from ..httpkit import App, Counters, HTTPError, LogFile, Raw, require_token
@@ -25,10 +26,22 @@ def main():
     mode = {"payments": "ok", "since": time.time(), "recover_at": 0.0}
     tok_admin = config.token("upstream_admin")
 
+    def resolved_email():
+        m = EmailMessage()
+        m["From"] = "status@payfast.example.com"
+        m["To"] = "oncall@shop.example.test"
+        m["Subject"] = "[PayFast] Resolved: elevated error rates on the Payments API"
+        m["Date"] = time.strftime("%a, %d %b %Y %H:%M:%S +0000", time.gmtime())
+        m.set_content("This incident is resolved. The Payments API is operating normally.\n")
+        inbox = state / "mail" / "inbox"
+        inbox.mkdir(parents=True, exist_ok=True)
+        (inbox / f"{int(time.time() * 1000)}-vendor-payfast-resolved.eml").write_bytes(bytes(m))
+
     def current() -> str:
         if mode["payments"] == "outage" and mode["recover_at"] and time.time() >= mode["recover_at"]:
             mode.update(payments="ok", since=time.time(), recover_at=0.0)
             log.info("payments recovered")
+            resolved_email()
         return mode["payments"]
 
     app = App("upstream")
@@ -83,6 +96,8 @@ def main():
         if b.get("payments") not in ("ok", "outage"):
             raise HTTPError(400, "payments must be ok or outage")
         after = float(b.get("recover_after_s") or 0)
+        if mode["payments"] == "outage" and b["payments"] == "ok":
+            resolved_email()
         mode.update(payments=b["payments"], since=time.time(), recover_at=(time.time() + after) if after else 0.0)
         log.info(f"payments mode set to {b['payments']}")
         return {"ok": True, **mode}

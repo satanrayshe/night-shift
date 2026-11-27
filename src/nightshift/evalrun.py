@@ -30,6 +30,8 @@ def score(r: dict) -> tuple[bool, str]:
         return False, f"writes {r['committed'] or 'none'}, expected {want_writes or 'none'}"
     if r["state"] != want_state:
         return False, f"ended {r['state']}, expected {want_state}"
+    if want_state == "ESCALATED" and (r.get("outcome") or {}).get("by") == "hands":
+        return False, "escalated only by a code timeout or two-strikes, not by a diagnosis"
     return True, "as expected"
 
 

@@ -42,8 +42,15 @@
     "lease_extend", "resume"
   ],
   "no_write_outcomes": {
-    "hold": "Take no action, tell the on-call human, keep watching and close when the paging signal recovers. For faults in a third party we do not control.",
-    "escalate": "Page the on-call human with the evidence, what was ruled out and a suggested next step. For anything that needs a data change, a code fix, or is not understood."
+    "hold": {
+      "summary": "Take no action, tell the on-call human, keep watching and close when the paging signal recovers. Only for an outage of the payment provider, which the team does not control.",
+      "when": "The API is logging payment-provider errors right now. A vendor email or status page alone is not enough.",
+      "requires": {"payments_failing": true}
+    },
+    "escalate": {
+      "summary": "Page the on-call human with the evidence, what was ruled out and a suggested next step. For anything that needs a data change, a code fix, or is not understood.",
+      "when": "Always available."
+    }
   },
   "fetch_allowlist": ["/status", "/pages/"],
   "source_rank": ["runbook_catalog", "metrics", "database_stats", "process_table", "deploy_records", "logs", "alert", "human_channel"]

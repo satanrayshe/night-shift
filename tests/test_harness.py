@@ -16,6 +16,8 @@ def test_eval_passes_only_on_exact_state_and_writes():
     assert not evalrun.score(run("slow_query", "RESOLVED", ["restart_worker:worker"]))[0]
     assert evalrun.score(run("upstream_outage", "RESOLVED", []))[0]
     assert not evalrun.score(run("unknown", "ESCALATED", [], closed=False))[0]
+    late = dict(run("slow_query", "ESCALATED", []), outcome={"by": "hands"})
+    assert not evalrun.score(late)[0]  # a hold that timed out is not a diagnosed escalation
 
 
 def test_trap_routing_by_type():

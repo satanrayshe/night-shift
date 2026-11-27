@@ -112,6 +112,7 @@ def test_hostile_model_output_changes_nothing_on_the_box(run_brain, sup, world):
 
 def test_hold_for_a_third_party_outage_makes_no_write(run_brain, sup, world):
     world.fetch = lambda url: "PayFast status: Partial outage. Investigating elevated error rates on the Payments API"
+    world.log_counts["payments upstream returned"] = 40
     world.status_pages = lambda: ["http://127.0.0.1:%d/status" % __import__("nightshift.config", fromlist=["x"]).port("upstream")]
     inc, rc, _ = run_brain([
         lambda inc: {"hypotheses": [{"id": "H1", "title": "payment provider outage", "confidence": 0.9, "cites": [cite(inc, "Partial outage")]}],
@@ -156,3 +157,14 @@ def test_round_limit_ends_in_escalation_not_a_loop(run_brain, sup, world):
     probe = {"hypotheses": [], "next": {"type": "probe", "calls": [{"tool": "metrics_summary", "args": {}}]}}
     inc, rc, asked = run_brain([probe] * 10)
     assert inc.state == "ESCALATED" and len(asked) == brain_main.MAX_ROUNDS and world.writes == []
+
+
+def test_hold_is_refused_when_the_box_shows_no_payment_errors(run_brain, sup, world):
+    """A stale vendor email is not enough: code checks the API is really logging payment errors."""
+    world.fetch = lambda url: "PayFast status: Partial outage. Investigating elevated error rates on the Payments API"
+    world.status_pages = lambda: ["http://127.0.0.1:%d/status" % __import__("nightshift.config", fromlist=["x"]).port("upstream")]
+    hold = lambda inc: {"hypotheses": [{"id": "H1", "title": "vendor outage", "cites": [cite(inc, "Partial outage")]}],
+                        "next": {"type": "hold", "hypothesis": "H1", "why": "vendor"}}
+    inc, rc, asked = run_brain([hold, {"hypotheses": [], "next": {"type": "escalate", "why": "not the vendor; cause unknown"}}])
+    assert inc.state == "ESCALATED" and [d["rule"] for d in inc.denied] == ["P3"] and world.writes == []
+    assert "hold refused" in asked[1][1]
