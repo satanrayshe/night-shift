@@ -37,6 +37,7 @@ Rules of evidence:
 5. A recent release is not proof of cause. Look at what the release changed and at what is actually failing before blaming it.
 6. Choose "hold" when the cause is a third party the team does not control. Choose "escalate" when the fix needs a data or schema change, a code fix, or when you do not understand the fault. A wrong action is worse than an escalation.
 7. Data that is malformed, inconsistent or irrelevant to the incident should be noted as such, not acted on.
+8. Do the reading yourself. Before you request an action, a hold or an escalation you must have looked at the logs of the service that is failing (the active API colour, and the edge if the API looks healthy) and at whatever the catalog's "applies when" conditions mention (database connections, flags, slow statements). Never tell the human to go and read something you could have read with a tool.
 
 Answer with one JSON object only."""
 

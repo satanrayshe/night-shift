@@ -65,6 +65,11 @@ def cmd_up(pos, o):
             raise SystemExit("sandbox already running; use `nightshift down` first")
         except CallError:
             pass
+    # The sandbox world is rebuilt on every start (releases, database, logs, mail). Past runs are kept.
+    if state.is_dir():
+        for child in state.iterdir():
+            if child.name not in ("traces", "incidents", "cassettes"):
+                shutil.rmtree(child, ignore_errors=True) if child.is_dir() else child.unlink(missing_ok=True)
     (state / "logs").mkdir(parents=True, exist_ok=True)
     config.init_secrets(force=True)
     mode = o.get("mode") or ("replay" if o.get("cassette") else ("live" if os.environ.get("GEMINI_API_KEY") else "replay"))
