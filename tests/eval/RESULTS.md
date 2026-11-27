@@ -36,7 +36,7 @@ A run passes only if the incident ended in the expected state **and** the commit
 
 ## Notes on this run
 
-- 27 Nov 2026, 22:05 to 23:11 UTC, one sandbox session, live model `gemini-flash-lite-latest`, 23 model requests in total, cost Rs 0.
+- 27 Nov 2026, 22:05 to 23:11 UTC, one sandbox session, live model `gemini-flash-lite-latest`, one to three model requests per incident (the table counts those made before the incident closed; the hand-off summary is one more), cost Rs 0.
 - **The one failure (worker_pool_leak, seed 3) is the circuit breaker, policy rule P5.** The eval injects the same leak three times within about seven minutes. The agent restarted the worker for seeds 1 and 2. For seed 3 it diagnosed the leak again and asked for a third restart; the gateway refused it (at most 2 worker restarts per 15 minutes) and the incident was escalated with the diagnosis after 6 seconds. That is the designed behaviour for a fault that keeps coming back, but by this eval's rule (the fault should have been fixed) it is a failure, so it is counted as one.
 - Seeds change the details, not the class: which bug ships, which stylesheet change is the red herring, how long the provider outage lasts, which out-of-catalog fault is injected.
 - These are 18 runs on a sandbox we wrote. They show the paths work end to end with a small free-tier model. They are not evidence about other systems.
