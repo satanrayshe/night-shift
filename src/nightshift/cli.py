@@ -14,6 +14,7 @@
     nightshift heal | fix-forward                 undo injected faults / ship a clean release
     nightshift trap PACK=<dir>                    run the Trap Pack through the agent
     nightshift eval [SEEDS=n]                     run every fault class across seeds
+    nightshift drill kill|monitor-down|llm-429    scripted failure drills
 """
 from __future__ import annotations
 
@@ -284,6 +285,11 @@ def cmd_trap(pos, o):
     trap.main(pos, o)
 
 
+def cmd_drill(pos, o):
+    from . import drills
+    drills.main(pos, o)
+
+
 def cmd_eval(pos, o):
     from . import evalrun
     evalrun.main(pos, o)
@@ -292,7 +298,7 @@ def cmd_eval(pos, o):
 COMMANDS = {"up": cmd_up, "down": cmd_down, "status": cmd_status, "break": cmd_break, "wait": cmd_wait,
             "stop": cmd_stop, "resume": cmd_resume, "watch": cmd_watch, "verify": cmd_verify, "replay": cmd_replay,
             "export": cmd_export, "heal": cmd_heal, "fix-forward": cmd_fix_forward, "faults": cmd_faults,
-            "trap": cmd_trap, "eval": cmd_eval}
+            "trap": cmd_trap, "eval": cmd_eval, "drill": cmd_drill}
 
 
 def main(argv: list[str] | None = None):

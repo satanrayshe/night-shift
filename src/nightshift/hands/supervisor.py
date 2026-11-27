@@ -202,6 +202,14 @@ class Supervisor:
         if not self.spawn_brain:
             return
         env = {k: os.environ[k] for k in BRAIN_ENV if os.environ.get(k)}
+        override = self.state / "brain_env.json"  # operator-side drill switch (e.g. simulate model 429s)
+        if override.is_file():
+            try:
+                import json
+                env.update({k: str(v) for k, v in json.loads(override.read_text()).items()
+                            if k in ("NS_LLM_FAULT", "NS_LLM_MODE", "NS_MODEL")})
+            except (OSError, ValueError):
+                pass
         env.update(NS_HANDS_URL=config.url("hands"), NS_BRAIN_TOKEN=inc.brain_token,
                    PYTHONPATH=str(config.PKG_DIR.parent), PYTHONUNBUFFERED="1")
         cwd = self.state / "brain"
