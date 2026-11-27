@@ -77,7 +77,9 @@ def cmd_up(pos, o):
             env["NS_" + k.upper()] = o[k]
     kw = {}
     if os.name == "nt":
-        kw["creationflags"] = (subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
+        # No console window, own process group, and below-normal priority so the sandbox never competes
+        # with whatever else the machine is doing.
+        kw["creationflags"] = (subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
                                | subprocess.BELOW_NORMAL_PRIORITY_CLASS)
     else:
         kw["start_new_session"] = True

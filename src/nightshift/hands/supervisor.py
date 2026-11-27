@@ -207,7 +207,7 @@ class Supervisor:
         cwd.mkdir(exist_ok=True)
         try:
             with open(self.state / "logs" / "brain.out", "ab") as out:
-                flags = subprocess.BELOW_NORMAL_PRIORITY_CLASS if os.name == "nt" else 0
+                flags = (subprocess.BELOW_NORMAL_PRIORITY_CLASS | subprocess.CREATE_NO_WINDOW) if os.name == "nt" else 0
                 inc.brain_proc = subprocess.Popen([sys.executable, "-m", "nightshift.brain.main"], env=env, cwd=str(cwd),
                                                   stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                                   creationflags=flags)

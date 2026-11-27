@@ -72,8 +72,10 @@ class Box:
                 raise HTTPError(409, f"{name} has no release configured")
             out = open(self.state / "logs" / f"{name}.out", "ab")
             flags = 0
-            if os.name == "nt" and os.environ.get("NS_LOW_PRIORITY", "1") != "0":
-                flags = subprocess.BELOW_NORMAL_PRIORITY_CLASS
+            if os.name == "nt":
+                flags = subprocess.CREATE_NO_WINDOW
+                if os.environ.get("NS_LOW_PRIORITY", "1") != "0":
+                    flags |= subprocess.BELOW_NORMAL_PRIORITY_CLASS
             p["popen"] = subprocess.Popen([sys.executable, *p["args"]], env=self.env_for(name), stdout=out,
                                           stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                           cwd=str(self.state), creationflags=flags)
