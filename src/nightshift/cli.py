@@ -161,6 +161,9 @@ def cmd_break(pos, o):
     if not fault:
         raise SystemExit("usage: nightshift break FAULT=<name> [SEED=n] | RANDOM=1; names: " + ", ".join(chaos.FAULTS))
     rh = None if "red_herring" not in o else o["red_herring"] not in ("0", "false")
+    if o.get("delay"):  # a scheduled trigger: nothing touches the keyboard between now and the incident closing
+        print(f"fault scheduled in {float(o['delay']):g}s", flush=True)
+        time.sleep(float(o["delay"]))
     label = chaos.inject(fault, seed, red_herring=rh)
     if not o.get("random"):
         print(f"injected {label['fault']} seed={seed}: {json.dumps(label['detail'])}")
