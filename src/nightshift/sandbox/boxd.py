@@ -111,14 +111,9 @@ class Box:
                     for p in self.procs.values()]
 
 
-def main():
-    state = config.state_dir()
-    (state / "logs").mkdir(parents=True, exist_ok=True)
-    config.init_secrets()
-    deployer.ensure_base(state)
-    box = Box()
+def build_app(box: Box, stopping: threading.Event) -> App:
+    state = box.state
     admin, restricted = box.tokens["boxd_admin"], box.tokens["boxd_restricted"]
-    stopping = threading.Event()
 
     def role(req) -> str:
         if req.bearer == admin:
@@ -208,6 +203,25 @@ def main():
     def healthz(req):
         return {"ok": True, "service": "boxd"}
 
+    return app
+
+
+def main():
+    state = config.state_dir()
+    (state / "logs").mkdir(parents=True, exist_ok=True)
+    config.init_secrets()
+    deployer.ensure_base(state)
+    docs = state / "docs"
+    if not docs.is_dir():  # seed the team's documents; aged so they do not look like fresh hand-off notes
+        docs.mkdir()
+        for src in (config.PKG_DIR / "sandbox" / "docs").glob("*.md"):
+            (docs / src.name).write_bytes(src.read_bytes())
+            os.utime(docs / src.name, (time.time() - 30 * 86400,) * 2)
+    for d in ("handoff", "issues", "statuspages", "mail/inbox", "mail/outbox"):
+        (state / d).mkdir(parents=True, exist_ok=True)
+    box = Box()
+    stopping = threading.Event()
+    app = build_app(box, stopping)
     app.serve(config.port("boxd"), background=True)
     for name in BOOT_ORDER:
         box.start(name)
