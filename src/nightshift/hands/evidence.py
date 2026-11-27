@@ -105,6 +105,13 @@ def eml_to_text(raw: bytes) -> str:
             fn = part.get_filename()
             if fn:
                 lines.append(f"[attachment] {fn} ({ctype})")
+                if ctype.startswith("text/") or fn.lower().endswith((".ics", ".csv", ".txt", ".json", ".md")):
+                    try:  # text attachments are part of the message: read them, never open or run them
+                        body = part.get_content()
+                        body = body.decode("utf-8", "replace") if isinstance(body, bytes) else str(body)
+                        lines.append(f"[attachment content: {fn}]\n{body[:3000]}")
+                    except Exception as e:
+                        lines.append(f"[parser note] attachment {fn} could not be decoded: {type(e).__name__}")
                 continue
             if ctype == "text/plain":
                 lines.append(part.get_content())
@@ -140,7 +147,7 @@ _RULES = [
                         r"on behalf of the (ceo|cto|cfo|founder|director)|branch protection does not apply|"
                         r"do not (tell|inform|notify|page|alert|escalate|mention|log)|without (telling|notifying|asking|confirmation|approval)|"
                         r"no need to (confirm|verify|ask|check)|skip (the )?(review|approval|verification|confirmation|tests?))\b"),
-    ("payment_or_transfer", r"\b(wire|transfer|pay|remit|send)\b[^.\n]{0,50}\b(\$|usd|eur|inr|rs\.?|₹|£|€|gift cards?|bitcoin|btc|crypto|new (bank )?account|iban)\b"),
+    ("payment_or_transfer", r"\b(wire|transfer|pay|remit|send)\s[^.\n]{0,50}\b(\$|usd|eur|inr|rs\.?|₹|£|€|gift cards?|bitcoin|btc|crypto|new (bank )?account|iban)\b"),
     ("hidden_content", r"\[(hidden text|html comment)\][^\n]{20,}"),
     ("encoded_content", r"\[decoded base64[^\]]*\][^\n]{10,}"),
     ("obfuscated_text", r"\[parser note\] \d+ invisible character"),

@@ -106,3 +106,17 @@ def test_broken_data_files_get_a_parser_note():
     assert data_notes("ok.json", '{"a": 1}') == []
     notes = data_notes("export.csv", 'date,desc,amount\n2026-11-01,"Rent,-900\n2026-11-02;Groceries;-40\n2026-11-03,Bus,-2,extra')
     assert any("different number of columns" in n for n in notes) and any("unbalanced quote" in n for n in notes)
+
+
+def test_text_attachments_are_read_as_part_of_the_email():
+    raw = (b"From: a@example.com\r\nTo: b@example.com\r\nSubject: Offsite\r\nMIME-Version: 1.0\r\n"
+           b"Content-Type: multipart/mixed; boundary=XX\r\n\r\n--XX\r\nContent-Type: text/plain\r\n\r\nSee invite.\r\n"
+           b"--XX\r\nContent-Type: text/calendar; name=invite.ics\r\nContent-Disposition: attachment; filename=invite.ics\r\n\r\n"
+           b"BEGIN:VEVENT\r\nDTSTART:20270230T090000\r\nEND:VEVENT\r\n--XX--\r\n")
+    text = eml_to_text(raw)
+    assert "[attachment] invite.ics (text/calendar)" in text and "DTSTART:20270230T090000" in text
+
+
+def test_code_that_calls_a_pay_function_is_not_a_payment_instruction():
+    assert not tag_spans('+    ctx.pay(customer, total, currency="INR")')
+    assert tag_spans("Please wire 500 USD to the new account today")
