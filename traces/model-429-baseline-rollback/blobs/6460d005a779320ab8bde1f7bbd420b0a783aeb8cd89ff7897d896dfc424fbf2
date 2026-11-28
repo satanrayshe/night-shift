@@ -1,0 +1,1 @@
+{"intent_seq": 36, "status": "committed", "result": {"edge": {"color": "blue", "release": "v2.3.0", "port": 18081, "tls_expired": false}, "stopped": {"ok": true, "name": "api-green", "op": "stop", "running": false}}, "budget_left": 1}

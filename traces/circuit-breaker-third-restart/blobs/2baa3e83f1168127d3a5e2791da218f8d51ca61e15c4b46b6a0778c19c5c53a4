@@ -1,0 +1,1 @@
+{"rule": "P5", "ok": false, "detail": "circuit breaker open: restart_worker:worker already ran 2x in the last 15 min (max 2)", "action": "restart_worker", "target": "worker", "requested_by": "brain"}

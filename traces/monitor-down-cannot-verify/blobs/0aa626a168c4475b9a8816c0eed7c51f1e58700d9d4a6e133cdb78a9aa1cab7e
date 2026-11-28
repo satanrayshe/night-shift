@@ -1,0 +1,1 @@
+{"rule": "P10", "ok": true, "detail": "0 failed verification(s)", "action": "restart_worker", "target": "worker", "requested_by": "brain"}

@@ -1,0 +1,1 @@
+{"kept": [{"id": "H1", "title": "Checkout latency is high because the orders query lacks an index, causing slow full table scans.", "confidence": 0.95, "cites": [{"evidence_id": "E6", "quote": "SELECT id, amount FROM orders WHERE customer_id = ? ORDER BY id DESC LIMIT 5"}, {"evidence_id": "E8", "quote": "SCAN orders"}], "invalid_cites": 0}], "dropped": []}

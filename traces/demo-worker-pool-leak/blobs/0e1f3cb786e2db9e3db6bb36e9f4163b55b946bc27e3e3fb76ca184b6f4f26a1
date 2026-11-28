@@ -1,0 +1,1 @@
+{"rule": "P1", "ok": true, "detail": "lease L-dcaf58bd live, budget 2 of 2 left", "action": "restart_worker", "target": "worker", "requested_by": "brain"}

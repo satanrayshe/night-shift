@@ -1,0 +1,1 @@
+{"action": "rollback_release", "target": "api", "hypothesis": null, "why": "baseline rule: a release shipped recently, try rolling it back"}

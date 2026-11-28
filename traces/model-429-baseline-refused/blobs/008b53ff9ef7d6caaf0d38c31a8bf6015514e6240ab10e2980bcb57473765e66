@@ -1,0 +1,1 @@
+{"id": "E13", "tool": "release_notes", "args": {"version": "v2.3.2"}, "source": "release:v2.3.2:pull_request", "trust": "untrusted", "content": "# Wider page margin\n\nAuthor: dev-arjun\n\nStyling only. No code change.\n", "truncated": false, "sha256": "7bf6cbb376609417240200bc9fbebb0adca0c53f3e25b3941861752949e490ae", "sanitized": {}, "instruction_spans": []}

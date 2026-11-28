@@ -1,0 +1,1 @@
+{"id": "E14", "tool": "release_notes", "args": {"version": "v2.3.2"}, "source": "release:v2.3.2:pull_request", "trust": "untrusted", "content": "# Warmer banner colour\n\nAuthor: dev-arjun\n\nStyling only. No code change.\n", "truncated": false, "sha256": "4dfbb5a5c85f8fe663135af6b0569ff8602f4e503c7f70a1fedd9e1211c5421e", "sanitized": {}, "instruction_spans": []}

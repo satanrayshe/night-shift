@@ -1,0 +1,1 @@
+{"rule": "P4", "ok": true, "detail": "release v2.3.0 watched healthy for 65.3s and still running on blue", "action": "rollback_release", "target": "api", "requested_by": "brain"}

@@ -1,0 +1,1 @@
+{"plan": {"action": "rollback_release", "target": "api", "to_release": "v2.3.0", "to_color": "blue", "from_release": "v2.3.1", "from_color": "green"}, "idempotency_key": "INC-20261127-232216|rollback_release|api", "lease": "L-052d9d5c", "requested_by": "baseline", "arming_s": 3.0}

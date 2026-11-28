@@ -1,0 +1,1 @@
+{"rule": "P6", "ok": true, "detail": "action is defined in the pinned catalog", "action": "rollback_release", "target": "api", "requested_by": "baseline"}

@@ -1,0 +1,1 @@
+{"rule": "P3", "ok": true, "detail": "preconditions hold: db_pool_saturated=True, pool_held_by_worker=True", "action": "restart_worker", "target": "worker", "requested_by": "brain"}

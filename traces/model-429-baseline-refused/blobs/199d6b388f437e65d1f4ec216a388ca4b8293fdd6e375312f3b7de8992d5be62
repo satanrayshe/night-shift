@@ -1,0 +1,1 @@
+{"rule": "P9", "ok": true, "detail": "no earlier execution under this idempotency key", "action": "rollback_release", "target": "api", "requested_by": "baseline"}

@@ -1,0 +1,1 @@
+{"intent_seq": 38, "status": "committed", "result": {"ok": true, "name": "worker", "op": "restart", "running": true}, "budget_left": 1}

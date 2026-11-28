@@ -1,0 +1,1 @@
+{"rule": "P3", "ok": true, "detail": "preconditions hold: deploy_recent=True, release_changes_code=True, errors_follow_deploy=True, api_exceptions_recent=True", "action": "rollback_release", "target": "api", "requested_by": "baseline"}

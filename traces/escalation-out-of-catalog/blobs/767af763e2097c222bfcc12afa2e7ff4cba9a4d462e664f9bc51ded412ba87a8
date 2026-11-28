@@ -1,0 +1,1 @@
+{"kept": [{"id": "H1", "title": "Checkout failures are caused by a disk full error preventing the database from extending files during checkout requests.", "confidence": 1.0, "cites": [{"evidence_id": "E10", "quote": "ERROR api-green checkout failed: db error: ERROR: could not extend file: No space left on device"}], "invalid_cites": 0}], "dropped": []}

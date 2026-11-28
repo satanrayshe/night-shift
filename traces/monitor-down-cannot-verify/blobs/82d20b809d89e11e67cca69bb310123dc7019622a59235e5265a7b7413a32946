@@ -1,0 +1,1 @@
+{"action": "restart_worker", "target": "worker", "hypothesis": "H1", "why": "The worker holds all 20 database connections idle in transaction, saturating the database pool and causing 'too many clients already' errors during checkout. Restarting the worker will release these stuck connections."}
