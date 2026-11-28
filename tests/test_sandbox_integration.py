@@ -19,7 +19,9 @@ pytestmark = [pytest.mark.sandbox,
               pytest.mark.skipif(os.environ.get("NS_RUN_SANDBOX_TESTS") != "1", reason="set NS_RUN_SANDBOX_TESTS=1 to run")]
 
 SRC = str(Path(__file__).resolve().parents[1] / "src")
-FAULTS = ["bad_deploy", "worker_pool_leak", "flag_misfire", "upstream_outage", "slow_query", "unknown"]
+# bad_deploy goes last: with the model off and a release that is not yet in the green ledger nothing rolls it
+# back, so the box stays broken afterwards (which is the correct, escalated outcome).
+FAULTS = ["worker_pool_leak", "flag_misfire", "upstream_outage", "slow_query", "unknown", "bad_deploy"]
 
 
 @pytest.fixture(scope="module")

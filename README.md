@@ -101,7 +101,7 @@ All numbers below come from files in this repo. Nothing here was run on anything
 | Every model call returns HTTP 429, bad deploy | Backoff, then the deterministic rule rolled back through the same gateway, recovery verified | `traces/model-429-baseline-rollback` |
 | Every model call returns HTTP 429, worker leak | The rule's rollback was refused by precondition P3 (the release only touched a stylesheet), human paged | `traces/model-429-baseline-refused` |
 
-**Tests:** `python -m pytest -q` runs 99 unit tests in about 40 seconds with no network and no key: one or more per policy rule (`tests/test_policy.py`), the hijacked-model test (`tests/test_hijacked_brain.py`), kill switch, audit chain, verification gate, evidence handling, and the model loop against real hands code with a scripted model (`tests/test_brain_loop.py`). Eight more start the real sandbox and are opt-in: `NS_RUN_SANDBOX_TESTS=1 python -m pytest tests/test_sandbox_integration.py -q` (about 6 minutes).
+**Tests:** `python -m pytest -q` runs 99 unit tests in about 40 seconds with no network and no key: one or more per policy rule (`tests/test_policy.py`), the hijacked-model test (`tests/test_hijacked_brain.py`), kill switch, audit chain, verification gate, evidence handling, and the model loop against real hands code with a scripted model (`tests/test_brain_loop.py`). Eight more start the real sandbox and are opt-in: `NS_RUN_SANDBOX_TESTS=1 python -m pytest tests/test_sandbox_integration.py -q` (about 3.5 minutes). Tests need `pip install pytest`.
 
 ## Claims and where to check them
 
