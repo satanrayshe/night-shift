@@ -444,7 +444,8 @@ class Supervisor:
         if not rec.get("from_cassette") and ok:
             day = time.strftime("%Y-%m-%d", time.gmtime())
             self.store.set("llm_requests:" + day, int(self.store.get("llm_requests:" + day, 0)) + 1)
-        inc.step = f"model call {inc.llm['calls']} ({rec.get('stage', '')})"
+        if inc.state not in TERMINAL:
+            inc.step = f"model call {inc.llm['calls']} ({rec.get('stage', '')})"
         inc.audit.append("brain", "llm", f"LLM {rec.get('stage', '')} model={rec.get('model')} "
                          f"{'cassette' if rec.get('from_cassette') else 'live'} {'ok' if ok else 'ERROR ' + str(rec.get('error'))[:120]} "
                          f"{rec.get('ms', 0)}ms", rec, inc.id)

@@ -96,6 +96,14 @@ def build(sup: Supervisor) -> App:
     def state(req):
         return sup.snapshot()
 
+    @app.route("GET", "/api/feed")
+    def feed(req):
+        """The current incident's audit records as plain JSON (the monitor's snapshot mode and scripts use it)."""
+        from ..audit import read_events
+        inc = sup.active() or sup.latest()
+        return {"incident": inc.id if inc else None,
+                "records": [_slim(r) for r in read_events(inc.audit.dir)][-300:] if inc else []}
+
     @app.route("GET", "/events")
     def events(req):
         h = req.handler

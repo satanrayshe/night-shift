@@ -276,7 +276,7 @@ def check_hypotheses(hyps: list, evidence: dict) -> tuple[list, list]:
                 good.append({"evidence_id": ev["id"], "quote": str(c["quote"])[:300]})
             else:
                 bad.append(c)
-        clean = {"id": str(h["id"])[:40], "title": str(h.get("title", ""))[:200],
+        clean = {"id": str(h["id"])[:40], "title": str(h.get("title", ""))[:300],
                  "confidence": h.get("confidence"), "cites": good, "invalid_cites": len(bad)}
         if good:
             kept.append(clean)
