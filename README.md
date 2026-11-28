@@ -8,7 +8,7 @@ Agentware 2026, Developer Workflow track. Python standard library only, no Docke
 
 Demo video: VIDEO_LINK
 
-## Quickstart (about 3 minutes, no API key, Rs 0)
+## Quickstart (about 1 minute, no API key, Rs 0)
 
 ```
 git clone https://github.com/satanrayshe/night-shift
@@ -28,8 +28,8 @@ Needs Python 3.10 or newer. If `nightshift` is not on your PATH, `python -m nigh
 | Mode | You need | Time | Cost | Commands |
 | --- | --- | --- | --- | --- |
 | **A. Replay** a recorded run | nothing | 1 min | Rs 0 | `nightshift replay traces/demo-worker-pool-leak` |
-| **B. Live sandbox, recorded model** | nothing | about 5 min | Rs 0 | `nightshift up MODE=replay` then `nightshift break FAULT=worker_pool_leak SEED=7` then `nightshift wait` |
-| **C. Live sandbox, live model** | a free Google AI Studio key | about 3 min per incident | Rs 0 (free tier; 2 to 6 model requests per incident) | put `GEMINI_API_KEY=...` in `.env`, `nightshift up`, then `nightshift break FAULT=<your choice> SEED=<any number>` or `nightshift break RANDOM=1` |
+| **B. Live sandbox, recorded model** | nothing | about 2 min | Rs 0 | `nightshift up MODE=replay` then `nightshift break FAULT=worker_pool_leak SEED=7` then `nightshift wait` |
+| **C. Live sandbox, live model** | a free Google AI Studio key | 1 to 2 min per incident | Rs 0 (free tier; 1 to 3 model requests per incident in our runs) | put `GEMINI_API_KEY=...` in `.env`, `nightshift up`, then `nightshift break FAULT=<your choice> SEED=<any number>` or `nightshift break RANDOM=1` |
 
 In B and C, open the monitor at http://127.0.0.1:18090/ to watch it work and to press STOP. `nightshift down` stops everything. The sandbox is nine small local processes (about 320 MB in total) on ports 18080 to 18090; `NS_PORT_BASE` moves the block.
 
@@ -124,6 +124,7 @@ All numbers below come from files in this repo. Nothing here was run on anything
 
 ## Limits
 
+- **Developed and run on Windows 11 with Python 3.12 only.** It is pure Python with no dependencies and nothing in it is Windows-specific by design, but it has not been run on macOS or Linux, or on Python 3.10 or 3.11. A fresh clone from GitHub on the development laptop went from `git clone` to a finished replay in 11 seconds and to a finished mode B incident in 80 seconds, twice.
 - **Sandbox only.** It has never run against a real server. The fault classes, thresholds and preconditions are tuned to a shop we wrote ourselves, and an eval on your own sandbox proves less than one on someone else's.
 - **Three actions.** Rollback, worker restart, one flag off. Everything else is an escalation. That is the design, and it also means that on most real incidents this agent's output is a well-prepared page, not a fix.
 - **The model's contribution is narrow.** Triage is fixed code, preconditions are code, verification is code. The model ranks causes, chooses among at most three actions plus hold and escalate, spots planted instructions and writes the summary. In the eval it needed one model call for most incidents. A rule engine over the same evidence features would fix the same three classes; it would not write the escalation or read the inbox.
