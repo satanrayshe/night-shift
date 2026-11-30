@@ -6,7 +6,7 @@
 
 Agentware 2026, Developer Workflow track. Python standard library only, no Docker.
 
-Demo video: VIDEO_LINK
+Demo video: https://youtu.be/6eBHrxH56-c
 
 ## Quickstart (about 1 minute, no API key, Rs 0)
 
